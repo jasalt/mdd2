@@ -57,6 +57,7 @@ measurements below invoke only the help path, so no Markdown file is read and no
 | Go 1.26.6          | Equivalent compiled Go program             |   <10 ms (`time` resolution) |   ~2.7–2.9 MB |     ~2.1 MB |
 | Go 1.26.6          | Primary Go + embedded D2 parser            |                      ~10 ms¹ |        ~26 MB |      ~19 MB |
 | let-go 1.12.2      | Bundled equivalent Clojure dialect program |   <10 ms (`time` resolution) | ~13.4–14.0 MB |      ~20 MB |
+| let-go 1.12.2      | let-go + `gomarkdown` + native D2 bindings |                       ~10 ms |     ~37–38 MB |    ~28.8 MB |
 | Glojure 0.7.14     | Glojure + `gomarkdown`, external D2        |                       ~10 ms |        ~30 MB |    ~23.4 MB |
 | Glojure 0.7.14     | Glojure + `gomarkdown` + native D2 parser  |                       ~20 ms |     ~43–45 MB |    ~42.3 MB |
 | Babashka 1.13.219  | Equivalent `babashka.cli` script           |                       ~10 ms |        ~42 MB |         n/a |
@@ -133,6 +134,25 @@ blocks, and invokes `d2 --check -`. Its bundled help-only runs were below
 RSS. The bundle is a copy of the let-go runtime with application bytecode
 appended, so its approximately 20 MB size is close to the runtime binary rather
 than the 2.1 MB Go implementation.
+
+An alternative under `platform-comparison/let-go/native/` embeds let-go in a
+custom Go host and registers bindings for gomarkdown and `d2lib.Parse`. Its
+`.lg` program retains the CLI and validation control flow, while Markdown AST
+extraction and D2 parsing run in the bound Go libraries. Like the Glojure
+native-D2 variant and the primary Go project, it requires no external `d2`
+executable and starts no subprocess per fence.
+
+```sh
+cd platform-comparison/let-go/native
+go build -trimpath -ldflags='-s -w' -o /tmp/mdd2-let-go-native .
+/usr/bin/time -f '%e %U %S %M' \
+  /tmp/mdd2-let-go-native mdd2-native.lg >/dev/null
+```
+
+Ten help-only runs were consistently 0.01 seconds at `/usr/bin/time`'s
+precision, used approximately 36.6–37.8 MB peak RSS, and the executable was
+28,750,089 bytes. The explicit `.lg` argument means these measurements include
+let-go source loading, matching the Glojure source-loading measurements.
 
 ## Cream baseline versus source loading
 

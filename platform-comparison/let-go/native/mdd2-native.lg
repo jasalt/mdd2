@@ -1,0 +1,40 @@
+;; let-go comparison with gomarkdown and D2's native Go parser bound by host.
+
+(defn usage []
+  (println "Usage: mdd2 [options] <markdown-file>\n")
+  (println "Validate every fenced d2 code block in a Markdown document.\n")
+  (println "Arguments:")
+  (println "  <markdown-file>  Markdown document whose D2 code fences will be validated.\n")
+  (println "Options:")
+  (println "  -h, --help  Show this help"))
+
+(defn validate-markdown [file]
+  (try
+    (let [markdown (mdd2.host/read-file file)
+          blocks (gomarkdown/d2-blocks markdown)
+          failures (keep-indexed
+                    (fn [index source]
+                      (when-let [err (d2lib/parse source)]
+                        [index err]))
+                    blocks)]
+      (if (empty? failures)
+        (println "Validated" (count blocks) "D2 code block(s) in" file)
+        (do
+          (binding [*out* *err*]
+            (doseq [[index err] failures]
+              (println (str file ": block " (inc index) ": D2 validation failed"))
+              (println (mdd2.host/error-text err))))
+          (mdd2.host/exit 1))))
+    (catch e
+      (binding [*out* *err*] (println (mdd2.host/error-text e)))
+      (mdd2.host/exit 1))))
+
+(let [args *command-line-args*]
+  (cond
+    (or (nil? args) (= args ["--help"]) (= args ["-h"])) (usage)
+    (= 1 (count args)) (validate-markdown (first args))
+    :else (do
+            (binding [*out* *err*]
+              (println "Error: expected one Markdown file\n"))
+            (usage)
+            (mdd2.host/exit 2))))
