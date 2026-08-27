@@ -76,6 +76,10 @@ validated. Both backtick and tilde fences accepted by CommonMark are supported.
 Validation is syntax validation, matching D2's `validate` command: it calls
 `d2lib.Parse` and does not perform layout or rendering.
 
+## Coding agent extension
+
+See example Pi coding agent extension at [contrib/pi-mdd2-validation.ts](contrib/pi-mdd2-validation.ts).
+
 ## Examples
 
 Example fixtures demonstrate valid backtick and tilde fences, nested fences,
