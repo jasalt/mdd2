@@ -113,3 +113,11 @@ To inspect the comparison locally:
 ```sh
 git switch platform-comparison
 ```
+
+## License
+
+`mdd2` is distributed under the [Mozilla Public License Version 2.0](https://www.mozilla.org/en-US/MPL/2.0/).
+See [`LICENSE`](LICENSE).
+
+The project links the D2 Go library, which is also MPL-2.0 licensed. Other Go
+modules retain their respective upstream licenses.
