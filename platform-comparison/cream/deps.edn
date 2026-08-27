@@ -1,0 +1,2 @@
+{:paths ["."]
+ :aliases {:run {:main-opts ["-m" "mdd2"]}}}
