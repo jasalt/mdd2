@@ -74,9 +74,19 @@ func TestD2BlocksFromExamples(t *testing.T) {
 			wantSources: []string{},
 		},
 		{
-			name:        "nested.md",
-			wantLines:   []int{8},
-			wantSources: []string{"left -> right\n"},
+			name:      "nested.md",
+			wantLines: []int{8},
+			wantSources: []string{
+				"left -> right\n",
+			},
+		},
+		{
+			name:      "long-fence.md",
+			wantLines: []int{6, 19},
+			wantSources: []string{
+				"markdown: |md\n# Example source\n\n```go\nfmt.Println(\"inside Markdown\")\n```\n|\nsource -> markdown: renders\n",
+				"left -> right\n",
+			},
 		},
 	}
 
@@ -119,6 +129,10 @@ func TestValidateMarkdownExamples(t *testing.T) {
 		{
 			name:       "nested.md",
 			wantStdout: "Validated 1 D2 code block(s) in testdata/examples/nested.md\n",
+		},
+		{
+			name:       "long-fence.md",
+			wantStdout: "Validated 2 D2 code block(s) in testdata/examples/long-fence.md\n",
 		},
 		{
 			name:      "invalid.md",

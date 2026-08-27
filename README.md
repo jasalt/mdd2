@@ -45,11 +45,29 @@ validated. Both backtick and tilde fences accepted by CommonMark are supported.
 Validation is syntax validation, matching D2's `validate` command: it calls
 `d2lib.Parse` and does not perform layout or rendering.
 
+## Examples
+
+Example fixtures demonstrate valid backtick and tilde fences, nested fences,
+longer fences, a four-backtick D2 fence containing an embedded Markdown
+three-backtick source block, ignored non-D2 blocks, and Markdown-positioned
+validation failures:
+
+```sh
+go run . testdata/examples/valid.md
+go run . testdata/examples/nested.md
+go run . testdata/examples/long-fence.md
+go run . testdata/examples/no-d2.md
+go run . testdata/examples/invalid.md # expected to exit 1
+```
+
 ## Test
 
 ```sh
 go test ./...
 ```
+
+The tests use the documents under `testdata/examples/` as end-to-end fixtures
+for fence extraction, D2 validation, block counts, and diagnostic locations.
 
 ## Platform comparison
 
