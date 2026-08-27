@@ -1,28 +1,38 @@
 # mdd2
 
-A small Jolt CLI application that validates every fenced `d2` code block in a
-Markdown document using [D2](https://d2lang.com/)'s `--check` mode.
+A Jolt command-line application that uses
+[markdown-clj](https://github.com/yogthos/markdown-clj) to locate rendered D2
+code fences in a Markdown document and validates every diagram with
+[D2](https://d2lang.com/)'s `--check` mode. Its CLI is scaffolded with
+[babashka/cli](https://github.com/babashka/cli).
 
 ## Requirements
 
-- [Jolt](https://jolt-lang.net/) on `PATH` (or invoke the repository launcher)
+- [Jolt](https://jolt-lang.net/) on `PATH`
 - the `d2` CLI on `PATH`
+
+`deps.edn` pins `markdown-clj` and `babashka/cli` by Git SHA. The included
+`clj-yaml` shim satisfies markdown-clj's optional YAML-front-matter dependency;
+YAML front matter is not used.
 
 ## Usage
 
-Validate the repository example document:
+Show help:
 
 ```sh
-jolt mdd2.clj
+JOLT_FEATURES=clj,jolt,default jolt -M:run
+# or
+JOLT_FEATURES=clj,jolt,default jolt -M:run --help
 ```
 
-Validate a specific Markdown file:
+Validate a Markdown document:
 
 ```sh
-jolt mdd2.clj path/to/document.md
+JOLT_FEATURES=clj,jolt,default jolt -M:run path/to/document.md
 ```
 
-The command prints a success summary and exits with status `0` when all D2
-blocks are valid. For invalid diagrams it reports the Markdown fence line and
-D2's diagnostic on stderr, then exits with status `1`. Passing more than one
-file exits with status `2`.
+`<markdown-file>` is required. The command prints help when invoked without
+arguments, and babashka/cli provides `--help` and `-h` support. It exits with
+status `0` when all D2 blocks are valid, `1` for invalid diagrams or CLI input,
+and reports each invalid diagram’s Markdown fence line and D2 diagnostic on
+stderr.
