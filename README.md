@@ -15,6 +15,37 @@ fence, and diagnostics identify the corresponding Markdown source line.
 
 A built `mdd2` executable has no additional runtime dependencies.
 
+## Install
+
+If this repository is published at `github.com/earendil-works/mdd2`, install the
+latest version with Go's standard tool:
+
+```sh
+go install github.com/jasalt/mdd2@latest
+```
+
+For a reproducible release, use a version tag:
+
+```sh
+go install github.com/jasalt/mdd2@v0.1.0
+```
+
+Go installs the `mdd2` executable in `GOBIN`, or in `$(go env GOPATH)/bin` when
+`GOBIN` is unset. Add that directory to `PATH` if necessary:
+
+```sh
+export PATH="$(go env GOPATH)/bin:$PATH"
+```
+
+The build downloads the pinned D2 and Goldmark dependencies. The installed
+executable does not require Go, D2, or any other runtime dependency.
+
+To install directly from a checkout instead:
+
+```sh
+go install .
+```
+
 ## Build
 
 ```sh
