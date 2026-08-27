@@ -1,0 +1,40 @@
+shape: sequence_diagram
+
+supplier: "External API"
+adapter: "Supplier adapter"
+normalizer: "Normalizer"
+use_case: "Application use case"
+repo: "Repository"
+
+supplier -> adapter: |json
+  {
+    "sku": "ABC-42",
+    "name": "Example Item",
+    "price": "19.90"
+  }
+|
+
+adapter -> normalizer: |md
+  Parsed supplier data
+
+      {:sku "ABC-42"
+       :name "Example Item"
+       :price "19.90"}
+|
+
+normalizer -> use_case: |md
+  Domain value
+
+      {:sku "ABC-42"
+       :title "Example Item"
+       :price 19.90M}
+
+|
+
+use_case -> repo: |md
+  Persist product
+
+      {:sku "ABC-42"
+       :title "Example Item"
+       :price 19.90M}
+|
