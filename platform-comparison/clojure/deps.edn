@@ -1,5 +1,0 @@
-{:paths ["."]
- :deps {org.babashka/cli
-        {:git/url "https://github.com/babashka/cli"
-         :git/sha "26b9a93befb00cc33e5ea4229980a3b5d0eb71f4"}}
- :aliases {:run {:main-opts ["-m" "mdd2"]}}}

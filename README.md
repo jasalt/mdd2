@@ -102,7 +102,14 @@ for fence extraction, D2 validation, block counts, and diagnostic locations.
 
 ## Platform comparison
 
-The original Jolt implementation and the other runtime versions are retained in
-[`platform-comparison/`](platform-comparison/). See
-[`PLATFORM-COMPARISON.md`](platform-comparison/PLATFORM-COMPARISON.md) for the
-startup comparison and the rationale for making native Go the primary version.
+The historical runtime implementations and startup comparison are maintained
+on the [`platform-comparison` branch](https://github.com/jasalt/mdd2/tree/platform-comparison).
+See [`PLATFORM-COMPARISON.md`](https://github.com/jasalt/mdd2/blob/platform-comparison/platform-comparison/PLATFORM-COMPARISON.md)
+there for the comparison and the rationale for making native Go the primary
+version.
+
+To inspect the comparison locally:
+
+```sh
+git switch platform-comparison
+```
