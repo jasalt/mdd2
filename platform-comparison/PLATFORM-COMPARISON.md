@@ -57,7 +57,8 @@ measurements below invoke only the help path, so no Markdown file is read and no
 | Go 1.26.6          | Equivalent compiled Go program             |   <10 ms (`time` resolution) |   ~2.7–2.9 MB |     ~2.1 MB |
 | Go 1.26.6          | Primary Go + embedded D2 parser            |                      ~10 ms¹ |        ~26 MB |      ~19 MB |
 | let-go 1.12.2      | Bundled equivalent Clojure dialect program |   <10 ms (`time` resolution) | ~13.4–14.0 MB |      ~20 MB |
-| Glojure 0.7.14     | Glojure source + `gomarkdown` Go interop   |                       ~10 ms |        ~30 MB |    ~23.4 MB |
+| Glojure 0.7.14     | Glojure + `gomarkdown`, external D2        |                       ~10 ms |        ~30 MB |    ~23.4 MB |
+| Glojure 0.7.14     | Glojure + `gomarkdown` + native D2 parser  |                       ~20 ms |     ~43–45 MB |    ~42.3 MB |
 | Babashka 1.13.219  | Equivalent `babashka.cli` script           |                       ~10 ms |        ~42 MB |         n/a |
 | Python 3.14.7      | Equivalent `argparse` script               |                       ~30 ms |        ~16 MB |         n/a |
 | Jolt AOT           | `mdd2-shaken`, optimized and tree-shaken   |                  ~160–230 ms |        ~81 MB |      ~11 MB |
@@ -90,20 +91,31 @@ file containing one valid D2 block.
 
 The [Glojure](https://github.com/glojurelang/glojure) comparison used version
 0.7.14 and [`github.com/gomarkdown/markdown`](https://pkg.go.dev/github.com/gomarkdown/markdown).
-A generated Glojure package map exposes the parser and AST packages to a small
-custom `glj` executable. The Glojure source parses Markdown through the Go
-library, walks fenced `ast.CodeBlock` nodes, and invokes `d2 --check -`.
+Generated Glojure package maps expose the parser and AST packages to custom
+`glj` executables. Both Glojure programs parse Markdown through the Go library
+and walk fenced `ast.CodeBlock` nodes. The first invokes `d2 --check -`; the
+second calls `d2lib.Parse` in process and therefore matches the parser architecture
+of the primary native Go project in the repository root.
 
 ```sh
 cd platform-comparison/glj
 go build -trimpath -ldflags='-s -w' -o /tmp/mdd2-glj ./cmd/glj
+go build -trimpath -ldflags='-s -w' \
+  -o /tmp/mdd2-glj-native-d2 ./cmd/glj-native-d2
 /usr/bin/time -f '%e %U %S %M' /tmp/mdd2-glj mdd2.glj >/dev/null
+/usr/bin/time -f '%e %U %S %M' \
+  /tmp/mdd2-glj-native-d2 mdd2-native-d2.glj >/dev/null
 ```
 
-Ten help-only runs were consistently 0.01 seconds at `/usr/bin/time`'s
-precision, used approximately 30.0–30.7 MB peak RSS, and the executable was
-23,437,577 bytes. This measures interpreter startup and loading `mdd2.glj`; the
-help path deliberately does not parse Markdown or start D2.
+Ten help-only runs of the external-D2 build were consistently 0.01 seconds at
+`/usr/bin/time`'s precision, used approximately 30.0–30.7 MB peak RSS, and the
+executable was 23,437,577 bytes. Ten native-D2 runs were consistently 0.02
+seconds, used approximately 42.8–44.6 MB peak RSS, and the executable was
+42,328,329 bytes. These measurements include Glojure startup and source loading,
+but the help path deliberately does not parse Markdown or validate D2. The
+native-D2 artifact is larger because it links D2 and its transitive Go packages;
+unlike the external-D2 variant, validation requires no `d2` executable on
+`PATH` and starts no subprocess per fence.
 
 ## let-go implementation
 

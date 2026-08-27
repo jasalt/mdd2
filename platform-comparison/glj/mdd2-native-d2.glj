@@ -50,13 +50,13 @@
         (if (empty? failures)
           (println "Validated" (count blocks) "D2 code block(s) in" file)
           (do
-            (binding [*out* *err*]
-              (doseq [[index err] failures]
-                (println (str file ": block " (inc index) ": D2 validation failed"))
-                (println (.Error err))))
+            (doseq [[index err] failures]
+              (fmt.Fprintln os.Stderr
+                            (str file ": block " (inc index) ": D2 validation failed"))
+              (fmt.Fprintln os.Stderr (.Error err)))
             (os.Exit 1)))))
     (catch go/error err
-      (binding [*out* *err*] (println (.Error err)))
+      (fmt.Fprintln os.Stderr (.Error err))
       (os.Exit 1))))
 
 (let [args *command-line-args*]
@@ -64,7 +64,6 @@
     (or (empty? args) (= args ["--help"]) (= args ["-h"])) (usage)
     (= 1 (count args)) (validate-markdown (first args))
     :else (do
-            (binding [*out* *err*]
-              (println "Error: expected one Markdown file\n"))
+            (fmt.Fprintln os.Stderr "Error: expected one Markdown file\n")
             (usage)
             (os.Exit 1))))
