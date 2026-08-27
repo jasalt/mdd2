@@ -1,38 +1,59 @@
 # mdd2
 
-A Jolt command-line application that uses
-[markdown-clj](https://github.com/yogthos/markdown-clj) to locate rendered D2
-code fences in a Markdown document and validates every diagram with
-[D2](https://d2lang.com/)'s `--check` mode. Its CLI is scaffolded with
-[babashka/cli](https://github.com/babashka/cli).
+`mdd2` is a standalone Markdown D2 validator written in Go. It parses Markdown
+with [goldmark](https://github.com/yuin/goldmark), finds fenced code blocks whose
+language is `d2`, and validates each block in process with
+[D2's Go library](https://github.com/d2lang/d2).
+
+The executable does not invoke or require a separately installed `d2` command.
+The D2 parser version is pinned by `go.mod`, validation avoids one subprocess per
+fence, and diagnostics identify the corresponding Markdown source line.
 
 ## Requirements
 
-- [Jolt](https://jolt-lang.net/) on `PATH`
-- the `d2` CLI on `PATH`
+- Go 1.26 or newer to build from source
 
-`deps.edn` pins `markdown-clj` and `babashka/cli` by Git SHA. The included
-`clj-yaml` shim satisfies markdown-clj's optional YAML-front-matter dependency;
-YAML front matter is not used.
+A built `mdd2` executable has no additional runtime dependencies.
+
+## Build
+
+```sh
+go build -trimpath -ldflags='-s -w' -o mdd2 .
+```
 
 ## Usage
 
 Show help:
 
 ```sh
-JOLT_FEATURES=clj,jolt,default jolt -M:run
-# or
-JOLT_FEATURES=clj,jolt,default jolt -M:run --help
+./mdd2
+./mdd2 --help
 ```
 
-Validate a Markdown document:
+Validate a document:
 
 ```sh
-JOLT_FEATURES=clj,jolt,default jolt -M:run path/to/document.md
+./mdd2 path/to/document.md
 ```
 
-`<markdown-file>` is required. The command prints help when invoked without
-arguments, and babashka/cli provides `--help` and `-h` support. It exits with
-status `0` when all D2 blocks are valid, `1` for invalid diagrams or CLI input,
-and reports each invalid diagram’s Markdown fence line and D2 diagnostic on
-stderr.
+On success, `mdd2` reports how many D2 blocks it validated. If a block is
+invalid, it prints D2's diagnostic at the corresponding Markdown line and
+column and exits nonzero.
+
+Only fenced blocks whose first info-string word is `d2` (case-insensitive) are
+validated. Both backtick and tilde fences accepted by CommonMark are supported.
+Validation is syntax validation, matching D2's `validate` command: it calls
+`d2lib.Parse` and does not perform layout or rendering.
+
+## Test
+
+```sh
+go test ./...
+```
+
+## Platform comparison
+
+The original Jolt implementation and the other runtime versions are retained in
+[`platform-comparison/`](platform-comparison/). See
+[`PLATFORM-COMPARISON.md`](platform-comparison/PLATFORM-COMPARISON.md) for the
+startup comparison and the rationale for making native Go the primary version.

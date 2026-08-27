@@ -1,0 +1,14 @@
+{:paths ["." "shims"]
+ :deps {org.babashka/cli
+        {:git/url "https://github.com/babashka/cli"
+         :git/sha "26b9a93befb00cc33e5ea4229980a3b5d0eb71f4"}
+        yogthos/markdown-clj
+        {:git/url "https://github.com/yogthos/markdown-clj"
+         :git/sha "1341b06bf04302daa15ffa49a1854eee9c8e362b"
+         ;; markdown-clj only needs clj-yaml for :parse-meta? (YAML front
+         ;; matter), which this app does not enable. The local shim supplies
+         ;; clj-yaml.core, so prune its otherwise-unused dependency subtree.
+         :exclusions [clj-commons/clj-yaml]}}
+ :jolt/build {:opt true
+              :tree-shake true}
+ :aliases {:run {:main-opts ["-m" "mdd2"]}}}

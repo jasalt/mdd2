@@ -1,0 +1,72 @@
+;; Glojure comparison using gomarkdown's Go API for Markdown parsing.
+(ns mdd2
+  (:require [clojure.string :as str])
+  (:import [github.com:gomarkdown:markdown Parse]
+           [github.com:gomarkdown:markdown:ast *CodeBlock]
+           [github.com:gomarkdown:markdown:parser New]))
+
+(defn usage []
+  (println "Usage: mdd2 [options] <markdown-file>\n")
+  (println "Validate every fenced d2 code block in a Markdown document.\n")
+  (println "Arguments:")
+  (println "  <markdown-file>  Markdown document whose D2 code fences will be validated.\n")
+  (println "Options:")
+  (println "  -h, --help  Show this help"))
+
+(defn bytes->string [bytes]
+  (apply str (map char (seq bytes))))
+
+(defn d2-info? [info]
+  (= "d2" (some->> info bytes->string str/trim (re-find #"^\S+") str/lower-case)))
+
+(defn d2-blocks [markdown]
+  (let [root (Parse markdown (New))]
+    (loop [nodes (seq (.GetChildren root))
+           blocks []]
+      (if-let [node (first nodes)]
+        (let [children (seq (.GetChildren node))]
+          (if (and (instance? *CodeBlock node)
+                   (.IsFenced node)
+                   (d2-info? (.Info node)))
+            (recur (concat children (next nodes))
+                   (conj blocks (bytes->string (.Literal (.AsLeaf node)))))
+            (recur (concat children (next nodes)) blocks)))
+        blocks))))
+
+(defn check-d2 [source]
+  (let [cmd (os:exec.Command "d2" "--check" "-")]
+    (set! (.Stdin cmd) (strings.NewReader source))
+    (let [[output err] (.CombinedOutput cmd)]
+      {:output (bytes->string output) :error err})))
+
+(defn validate-markdown [file]
+  (try
+    (let [[markdown err] (os.ReadFile file)]
+      (when err (throw err))
+      (let [blocks (d2-blocks markdown)
+            failures (keep-indexed
+                       (fn [index source]
+                         (let [result (check-d2 source)]
+                           (when (:error result) [index result])))
+                       blocks)]
+        (if (empty? failures)
+          (println "Validated" (count blocks) "D2 code block(s) in" file)
+          (do
+            (binding [*out* *err*]
+              (doseq [[index result] failures]
+                (println (str file ": block " (inc index) ": D2 validation failed"))
+                (print (:output result))))
+            (os.Exit 1)))))
+    (catch go/error err
+      (binding [*out* *err*] (println (.Error err)))
+      (os.Exit 1))))
+
+(let [args *command-line-args*]
+  (cond
+    (or (empty? args) (= args ["--help"]) (= args ["-h"])) (usage)
+    (= 1 (count args)) (validate-markdown (first args))
+    :else (do
+            (binding [*out* *err*]
+              (println "Error: expected one Markdown file\n"))
+            (usage)
+            (os.Exit 1))))
